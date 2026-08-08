@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-locked">
+  <section id="login-screen" class="login-screen hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="staff-login-title">
+    <div class="login-card login-card-compact">
+      <div class="login-modal-header">
+        <div>
+          <div class="login-brand">L5L</div>
+          <h1 id="staff-login-title">Iniciar sesión</h1>
+        </div>
+        <button class="icon-btn" id="close-login-modal" type="button" aria-label="Cerrar inicio de sesión">×</button>
+      </div>
+      <p>Acceso exclusivo para Moderadores y Administradores.</p>
+
+      <div class="login-option staff-login-option">
+        <label for="login-username">Usuario</label>
+        <input id="login-username" type="text" autocomplete="username" placeholder="Usuario">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="Contraseña">
+        <button class="danger-btn full" id="login-staff-btn">Iniciar sesión</button>
+        <div class="info-line">Al cerrar sesión regresarás automáticamente al modo Usuario.</div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-title">L5L</div>
+      <div class="brand-subtitle">Lef 5 Lukas</div>
+      <div class="brand-tagline">Buscando mejorar cada día</div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Navegación principal">
+      <div class="nav-group">
+        <span class="nav-group-label">Consulta</span>
+        <button class="nav-btn active" data-page="dashboard" data-min-role="user">Dashboard</button>
+        <button class="nav-btn" data-page="standings" data-min-role="user">Tabla de posiciones</button>
+        <button class="nav-btn" data-page="history" data-min-role="user">Historial</button>
+        <button class="nav-btn" data-page="info" data-min-role="user">Información</button>
+      </div>
+      <div class="nav-group" data-min-role="moderator">
+        <span class="nav-group-label">Gestión</span>
+        <button class="nav-btn" data-page="match" data-min-role="moderator">Registrar partida</button>
+        <button class="nav-btn" data-page="sanctions" data-min-role="moderator">Sanciones</button>
+      </div>
+      <div class="nav-group" data-min-role="admin">
+        <span class="nav-group-label">Sistema</span>
+        <button class="nav-btn" data-page="admin" data-min-role="admin">Administración</button>
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div id="sidebar-user-name">Usuario</div>
+      <div id="sidebar-user-role">Solo lectura</div>
+      <button class="ghost-btn full" id="session-btn" aria-haspopup="dialog" aria-expanded="false">Iniciar sesión</button>
+    </div>
+    <div class="sidebar-footer">
+      <span>Desarrollado por</span>
+      <strong>YoiGuemu</strong>
+    </div>
+  </aside>
+
+  <main id="app-shell" class="app-shell">
+    <section id="page-dashboard" class="page active">
+      <div class="hero-card">
+        <div>
+          <h1>Dashboard de temporada</h1>
+          <p>Resumen rápido de ranking, partidas y actividad reciente.</p>
+          <div class="season-pill" id="dashboard-season-label">Temporada actual</div>
+        </div>
+        <button class="ghost-btn" id="refresh-btn">Actualizar</button>
+      </div>
+      <div class="stats-grid dashboard-stats" aria-label="Estadísticas de temporada">
+        <div class="stat-card green"><span>Jugadores activos</span><strong id="stat-players">0</strong></div>
+        <div class="stat-card red"><span>Partidas registradas</span><strong id="stat-matches">0</strong></div>
+        <div class="stat-card green stat-card-leader"><span>Top Elo</span><strong id="stat-leader">-</strong></div>
+        <div class="stat-card red"><span>Promedio Elo</span><strong id="stat-average">0.0</strong></div>
+      </div>
+      <div class="two-col dashboard-primary-grid">
+        <div class="panel-card">
+          <h2>Top 10 jugadores</h2>
+          <div class="table-wrap"><table><thead><tr><th>#</th><th>Jugador</th><th class="right">Elo</th></tr></thead><tbody id="dashboard-top"></tbody></table></div>
+        </div>
+        <div class="panel-card">
+          <h2>Últimas partidas</h2>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Mapa</th><th>Ganador</th><th>Score</th></tr></thead><tbody id="dashboard-recent"></tbody></table></div>
+        </div>
+      </div>
+      <div class="two-col dashboard-secondary-grid">
+        <div class="panel-card table-card">
+          <h2>Mapas de la temporada</h2>
+          <div class="table-wrap"><table><thead><tr><th>Mapa</th><th>Capítulos</th><th>Estado</th></tr></thead><tbody id="dashboard-maps"></tbody></table></div>
+        </div>
+        <div class="panel-card table-card">
+          <h2>Últimas sanciones</h2>
+          <div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Tipo de sanción</th><th>Motivo</th><th>Fecha</th></tr></thead><tbody id="dashboard-sanctions"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-standings" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Tabla de posiciones</h1>
+          <p>Ranking del dataset de temporada seleccionado.</p>
+          <div class="standings-controls">
+            <div><label for="season-select-standings">Temporada</label><select id="season-select-standings"></select></div>
+            <div><label for="standings-player-search">Buscar jugador</label><input id="standings-player-search" type="search" autocomplete="off" placeholder="Escribe parte del nombre"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-card table-card">
+        <div id="standings-rank-summary" class="rank-summary" aria-label="Resumen de rangos"></div>
+        <div class="table-wrap large-table standings-table-wrap"><table class="standings-table"><thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th class="right">Elo</th></tr></thead><tbody id="standings-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="page-player-profile" class="page">
+      <div class="section-header">
+        <div>
+          <h1 id="profile-title">Perfil de jugador</h1>
+          <p id="profile-subtitle">Haz clic en un jugador desde la tabla de posiciones para ver sus estadísticas.</p>
+          <div class="season-pill" id="profile-season-label">Dataset seleccionado</div>
+        </div>
+        <button class="ghost-btn" id="profile-back-standings-btn">Volver a tabla</button>
+      </div>
+
+      <div id="profile-empty" class="panel-card muted-box">
+        Selecciona un jugador desde la tabla de posiciones.
+      </div>
+
+      <div id="profile-content" class="profile-content hidden">
+        <div class="stats-grid profile-stats">
+          <div class="stat-card green"><span>Partidas jugadas</span><strong id="profile-played">0</strong></div>
+          <div class="stat-card red"><span>Victorias / Derrotas</span><strong id="profile-record">0 / 0</strong></div>
+          <div class="stat-card green"><span>Elo actual</span><strong id="profile-current-elo">0.0</strong></div>
+          <div class="stat-card red"><span>Cambio total</span><strong id="profile-total-change">0.00</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel-card">
+            <h2>Roles especiales</h2>
+            <div class="mini-stats-grid">
+              <div><span>MVP</span><strong id="profile-mvp">0</strong></div>
+              <div><span>FEDER</span><strong id="profile-feder">0</strong></div>
+              <div><span>AG</span><strong id="profile-ag">0</strong></div>
+              <div><span>Winrate</span><strong id="profile-winrate">0.0%</strong></div>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h2>Rango de Elo</h2>
+            <div class="mini-stats-grid">
+              <div><span>Inicio</span><strong id="profile-start-elo">0.0</strong></div>
+              <div><span>Máximo</span><strong id="profile-highest-elo">0.0</strong></div>
+              <div><span>Mínimo</span><strong id="profile-lowest-elo">0.0</strong></div>
+              <div><span>Empates</span><strong id="profile-ties">0</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-booster-strip">
+          <div>
+            <span>Potenciador de temporada</span>
+            <strong>Elo x2</strong>
+          </div>
+          <strong id="profile-boosters">0 usados / 5 restantes</strong>
+        </div>
+
+        <div class="panel-card table-card">
+          <h2>Estado de sanciones</h2>
+          <div id="profile-sanction-status" class="muted-box">Sin sanciones activas.</div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Evolución de Elo</h2>
+          <p class="muted">La gráfica se actualiza según la temporada seleccionada.</p>
+          <div class="chart-wrap"><canvas id="elo-chart" width="1100" height="360"></canvas></div>
+          <div id="profile-chart-legend" class="info-line">Sin datos suficientes para graficar.</div>
+        </div>
+
+        <div class="panel-card table-card">
+          <h2>Partidas del jugador</h2>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Mapa</th><th>Equipo</th><th>Resultado</th><th>Score</th><th>Roles</th><th>Elo x2</th><th>Δ Elo</th><th>Elo luego</th></tr></thead><tbody id="profile-matches-body"></tbody></table></div>
+        </div>
+
+        <div class="panel-card table-card">
+          <h2>Historial de sanciones</h2>
+          <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo</th><th>Partidas restantes</th><th>Δ Elo</th><th>Asignado por</th></tr></thead><tbody id="profile-sanctions-body"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="page-info" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Información</h1>
+          <p>Reglas, explicación del Elo, potenciadores, sanciones y otros datos de la liga.</p>
+        </div>
+      </div>
+
+      <div class="info-tabs" id="info-tabs"></div>
+
+      <div class="panel-card info-view-card">
+        <div class="info-page-header">
+          <div>
+            <h2 id="info-title">Reglas</h2>
+            <p class="muted">Contenido informativo visible para todos los usuarios.</p>
+          </div>
+          <button class="ghost-btn admin-only hidden" id="info-edit-toggle-btn">Editar Markdown</button>
+        </div>
+        <div id="info-rendered" class="markdown-body muted-box">Cargando información...</div>
+      </div>
+
+      <div class="panel-card admin-only hidden" id="info-editor-panel">
+        <h2>Editor Markdown</h2>
+        <p class="muted">Solo Admin puede editar. Usa Markdown para títulos, viñetas, tablas e imágenes.</p>
+        <div class="info-editor-toolbar">
+          <button class="mini-btn" data-md-insert="# Título
+
+">Título</button>
+          <button class="mini-btn" data-md-insert="## Subtítulo
+
+">Subtítulo</button>
+          <button class="mini-btn" data-md-insert="- 1. Punto principal
+  - 1.1. Sub punto
+    - 1.1.1. Sub sub punto
+">Viñetas</button>
+          <button class="mini-btn" data-md-insert="| X | Columna 1 | Columna 2 | Columna 3 |
+|---|---:|---:|---|
+| A | 10 | 20 | Texto |
+">Tabla</button>
+          <button class="mini-btn" data-md-insert="**texto en negrita**">Negrita</button>
+        </div>
+        <textarea id="info-editor" class="markdown-editor" spellcheck="false"></textarea>
+        <div class="grid-2 info-upload-grid">
+          <div>
+            <label>Subir imagen</label>
+            <input id="info-image-input" type="file" accept="image/png,image/jpeg,image/webp">
+            <div class="info-line">Recomendado: PNG/WEBP, 800–1200 px de ancho, máximo 2 MB.</div>
+          </div>
+          <div>
+            <label>Markdown generado</label>
+            <input id="info-image-markdown" type="text" readonly placeholder="Aquí aparecerá el código de la imagen subida">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="ghost-btn" id="info-preview-btn">Actualizar vista previa</button>
+          <button class="primary-btn" id="info-save-btn">Guardar información</button>
+          <button class="danger-btn" id="info-cancel-edit-btn">Cerrar editor</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-sanctions" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Sanciones y ajustes de ELO</h1>
+          <p>Centraliza penalizaciones, bonificaciones y sanciones de jugadores. Disponible para Moderadores y Admins.</p>
+          <div class="warning-line" id="sanction-season-warning"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2 id="sanction-form-title">Registrar sanción o ajuste</h2>
+        <div class="grid-2 small-gap">
+          <div class="player-picker-field">
+            <label for="sanction-player-search">Buscar jugador</label>
+            <input id="sanction-player-search" class="player-search-input" type="search" autocomplete="off" placeholder="Escribe parte del nombre">
+            <label for="sanction-player">Jugador</label>
+            <select id="sanction-player"></select>
+          </div>
+          <div><label>Tipo de sanción</label><select id="sanction-type">
+            <option value="no_elo_matches">Partidas sin elo</option>
+            <option value="elo_penalty">Penalización de Elo</option>
+            <option value="elo_bonus">Bonificación de Elo</option>
+            <option value="score_penalty">Penalización de Puntaje</option>
+          </select></div>
+          <div id="sanction-matches-box"><label>Cantidad de partidas sin elo</label><input id="sanction-matches" type="number" min="1" max="1000" step="1" value="1"></div>
+          <div id="sanction-elo-box" class="hidden"><label id="sanction-elo-label">Elo a restar</label><input id="sanction-elo" type="number" min="0.01" max="1000" step="0.1" value="0.3"></div>
+        </div>
+        <label>Motivo</label>
+        <textarea id="sanction-reason" class="reason-box" placeholder="Explica el motivo de la sanción"></textarea>
+        <div class="btn-row">
+          <button class="danger-btn" id="assign-sanction-btn">Guardar registro</button>
+          <button class="ghost-btn hidden" id="cancel-sanction-edit-btn">Cancelar edición</button>
+        </div>
+        <div class="info-line">Las penalizaciones y bonificaciones de ELO forman parte del historial cronológico y recalculan las partidas posteriores de la misma temporada.</div>
+      </div>
+
+      <div class="panel-card table-card">
+        <h2>Jugadores activos y estado</h2>
+        <div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Elo</th><th>Partidas sin elo restantes</th><th>Elo x2</th></tr></thead><tbody id="sanctions-players-body"></tbody></table></div>
+      </div>
+
+      <div class="panel-card table-card">
+        <h2>Historial de sanciones y ajustes de la temporada</h2>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Jugador</th><th>Tipo</th><th>Motivo</th><th>Partidas restantes</th><th>Δ Elo</th><th>Asignado por</th><th>Acciones</th></tr></thead><tbody id="sanctions-history-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="page-match" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Registrar partida</h1>
+          <p>Genera equipos, llena puntajes por capítulo y registra cambios de Elo.</p>
+          <div class="warning-line" id="match-season-warning"></div>
+        </div>
+      </div>
+
+      <ol class="workflow-steps" aria-label="Pasos para registrar una partida">
+        <li><span>1</span><div><strong>Equipos</strong><small>Elige jugadores</small></div></li>
+        <li><span>2</span><div><strong>Puntajes</strong><small>Define mapa y capítulos</small></div></li>
+        <li><span>3</span><div><strong>Ajustes</strong><small>Roles, ELO y x2</small></div></li>
+        <li><span>4</span><div><strong>Guardar</strong><small>Revisa y confirma</small></div></li>
+      </ol>
+
+      <div class="match-setup-grid">
+        <div class="panel-card workflow-card">
+          <div class="card-heading"><span class="step-number">1</span><div><h2>Generador automático</h2><p class="muted">Selecciona jugadores disponibles. La cantidad debe ser par y máximo 8.</p></div></div>
+          <label>Buscar jugador</label>
+          <input id="auto-player-search" type="text" placeholder="Escribe para filtrar jugadores disponibles">
+          <div id="auto-player-grid" class="checkbox-grid"></div>
+          <div class="btn-row">
+            <button class="primary-btn" id="generate-teams-btn">Generar / Reroll</button>
+            <button class="ghost-btn" id="clear-teams-btn">Limpiar equipos</button>
+          </div>
+          <div class="info-line" id="auto-summary">Selecciona jugadores y genera equipos balanceados.</div>
+        </div>
+
+        <div class="panel-card workflow-card">
+          <div class="card-heading"><span class="step-number">1</span><div><h2>Equipos</h2><p class="muted">Puedes editar manualmente después de usar el generador.</p></div></div>
+          <div class="teams-grid">
+            <div>
+              <h3 id="team-a-title">Equipo A</h3>
+              <label for="team-a-player-search">Buscar jugador</label>
+              <input id="team-a-player-search" class="player-search-input" type="search" autocomplete="off" placeholder="Filtrar jugadores del Equipo A">
+              <div id="team-a-selects" class="team-slots"></div>
+            </div>
+            <div>
+              <h3 id="team-b-title">Equipo B</h3>
+              <label for="team-b-player-search">Buscar jugador</label>
+              <input id="team-b-player-search" class="player-search-input" type="search" autocomplete="off" placeholder="Filtrar jugadores del Equipo B">
+              <div id="team-b-selects" class="team-slots"></div>
+            </div>
+          </div>
+          <div class="team-summary" id="team-summary">Sin equipos seleccionados.</div>
+        </div>
+      </div>
+
+      <div class="match-scoring-grid">
+        <div class="panel-card workflow-card match-data-card">
+          <div class="card-heading"><span class="step-number">2</span><div><h2>Datos de la partida</h2><p class="muted">El mapa define automáticamente los capítulos.</p></div></div>
+          <label>Mapa disponible</label>
+          <select id="match-map-select"></select>
+          <label>Cantidad de capítulos</label>
+          <input id="match-chapters" type="number" min="1" max="20" value="5" readonly>
+          <button class="primary-btn full" id="build-score-table-btn">Crear tabla de puntajes</button>
+          <div class="info-line" id="match-map-info">Selecciona un mapa registrado para esta temporada.</div>
+        </div>
+
+        <div class="panel-card workflow-card score-card">
+          <div class="card-heading score-heading"><span class="step-number">2</span><div><h2>Puntaje por capítulo</h2><p class="muted">El ganador se calcula desde el puntaje total.</p></div></div>
+          <div class="score-summary">
+            <label>Ganador de campaña</label>
+            <select id="campaign-winner" disabled title="Se calcula automáticamente con el puntaje total"><option>Equipo A</option><option>Equipo B</option><option>Empate</option></select>
+          </div>
+          <div id="score-table-area" class="score-area muted-box">Crea la tabla para llenar los puntajes.</div>
+        </div>
+      </div>
+
+      <div class="panel-card workflow-card adjustments-card">
+        <div class="card-heading"><span class="step-number">3</span><div><h2>Roles y ajustes manuales</h2><p class="muted">Los cambios se aplican solo a esta partida.</p></div></div>
+        <div class="roles-grid">
+          <div><label>MVP (equipo ganador)</label><select id="role-mvp"></select></div>
+          <div><label>FEDER 1</label><select id="role-feder1"></select></div>
+          <div><label>FEDER 2</label><select id="role-feder2"></select></div>
+          <div><label>AG</label><select id="role-ag"></select></div>
+        </div>
+        <h3>Ajustes manuales y potenciadores</h3>
+        <p class="muted">Elo x2 duplica el cambio total del jugador en la partida. Los valores manuales y x2 se mantienen aunque cambies puntajes.</p>
+        <div id="manual-adjustments" class="manual-grid muted-box">Selecciona equipos para habilitar ajustes.</div>
+      </div>
+
+      <div class="sticky-action-bar">
+        <div><span class="step-number">4</span><strong>Lista para guardar</strong><small>Revisa el puntaje y los ajustes antes de confirmar.</small></div>
+        <div class="sticky-actions">
+          <button class="ghost-btn big" id="reset-match-form-btn">Limpiar formulario</button>
+          <button class="primary-btn big" id="save-match-btn">Guardar partida</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-history" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Historial de partidas</h1>
+          <p>Selecciona una partida para revisar. Los moderadores y admins pueden editar o borrar.</p>
+          <div class="inline-form compact season-toolbar"><label>Temporada</label><select id="season-select-history"></select></div>
+        </div>
+      </div>
+      <div class="panel-card table-card">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Fecha</th><th>Mapa</th><th>Ganador</th><th>Equipo A</th><th>Score A</th><th>Score B</th><th>Equipo B</th><th>Acciones</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel-card"><h2>Capítulos</h2><div class="table-wrap"><table><thead><tr><th>Cap</th><th>A</th><th>B</th><th>Ganador</th><th>Diff</th><th>Bonus</th><th>Δ A</th><th>Δ B</th></tr></thead><tbody id="history-chapters"></tbody></table></div></div>
+        <div class="panel-card"><h2>Cambios por jugador</h2><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Eq.</th><th>Cap</th><th>Rol</th><th>Manual</th><th>Sanción</th><th>Δ removido</th><th>Elo x2</th><th>Δ x2</th><th>Total</th><th>Roles</th></tr></thead><tbody id="history-players"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <section id="page-admin" class="page">
+      <div class="section-header">
+        <div>
+          <h1>Administración</h1>
+          <p>Gestiona temporadas, mapas, jugadores, reglas y moderadores desde bloques separados.</p>
+        </div>
+      </div>
+
+      <div class="admin-grid admin-grid-primary">
+        <div class="panel-card admin-card">
+          <div class="card-heading"><span class="admin-section-label">01</span><div><h2>Temporadas</h2><p class="muted">La selección solo afecta tu propia sesión.</p></div></div>
+          <div class="grid-2 small-gap">
+            <div>
+              <label>Dataset seleccionado</label>
+              <select id="season-select-admin"></select>
+            </div>
+            <div>
+              <label>Nombre de temporada</label>
+              <input id="season-name-input" type="text" placeholder="Nombre de temporada">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="primary-btn" id="save-season-name-btn">Guardar nombre</button>
+            <button class="danger-btn" id="create-season-btn">Crear nueva temporada</button>
+          </div>
+          <div class="info-line" id="season-admin-summary">Sin temporada seleccionada.</div>
+        </div>
+
+        <div class="panel-card admin-card">
+          <div class="card-heading"><span class="admin-section-label">02</span><div><h2>Mapas de temporada</h2><p class="muted">Agrega, edita o elimina los mapas disponibles.</p></div></div>
+          <div class="inline-form map-form">
+            <input id="new-map-name" type="text" placeholder="Nombre del mapa">
+            <input id="new-map-chapters" type="number" min="1" max="20" value="5" placeholder="Capítulos">
+            <button class="primary-btn" id="add-map-btn">Agregar mapa</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Mapa</th><th>Capítulos</th><th>Acciones</th></tr></thead><tbody id="admin-maps-body"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="panel-card admin-card">
+        <div class="card-heading"><span class="admin-section-label">03</span><div><h2>Jugadores</h2><p class="muted">Alta, edición y potenciadores disponibles por jugador.</p></div></div>
+        <div class="inline-form">
+          <input id="new-player-name" type="text" placeholder="Nombre del jugador">
+          <input id="new-player-elo" type="number" step="0.1" placeholder="Elo inicial">
+          <button class="primary-btn" id="add-player-btn">Agregar</button>
+        </div>
+        <div class="info-line">El ELO se modifica desde Sanciones mediante penalizaciones o bonificaciones. Eliminar retira al jugador de la lista actual y conserva sus registros históricos.</div>
+        <div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Elo actual</th><th>Elo x2 disp.</th><th>Acciones</th></tr></thead><tbody id="admin-players-body"></tbody></table></div>
+      </div>
+
+      <div class="panel-card admin-card">
+        <div class="card-heading"><span class="admin-section-label">04</span><div><h2>Soft reset</h2><p class="muted">El resultado se redondea a 1 decimal.</p></div></div>
+        <div class="inline-form compact">
+          <label>Factor</label>
+          <input id="soft-factor" type="number" min="0" max="1" step="0.01" value="0.3">
+          <button class="ghost-btn" id="preview-reset-btn">Previsualizar</button>
+          <button class="danger-btn" id="apply-reset-btn">Confirmar soft reset</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Antes</th><th>Después</th><th>Δ</th></tr></thead><tbody id="soft-preview-body"></tbody></table></div>
+      </div>
+
+      <div class="panel-card admin-card rules-card">
+        <div class="card-heading"><span class="admin-section-label">05</span><div><h2>Reglas de Elo</h2><p class="muted">Configura los próximos cálculos y los límites de clasificación.</p></div></div>
+        <div class="table-wrap rules-table-wrap"><table><thead><tr><th>Clave</th><th>Valor</th><th>Descripción</th></tr></thead><tbody id="rules-body"></tbody></table></div>
+        <div class="rank-settings">
+          <div>
+            <h3>Rangos de clasificación</h3>
+            <p>Los rangos son continuos: cambiar el inicio de Amateur modifica el máximo de Novice, y cambiar el inicio de Pro modifica el máximo de Amateur.</p>
+          </div>
+          <div class="rank-settings-grid">
+            <label for="rank-amateur-min">Amateur desde
+              <input id="rank-amateur-min" class="rule-input" data-key="rank_amateur_min" type="number" min="0.1" max="100000" step="0.1" value="25.0">
+            </label>
+            <label for="rank-pro-min">Pro desde
+              <input id="rank-pro-min" class="rule-input" data-key="rank_pro_min" type="number" min="0.2" max="100000" step="0.1" value="50.0">
+            </label>
+          </div>
+          <div id="rank-settings-preview" class="rank-settings-preview" aria-live="polite"></div>
+        </div>
+        <button class="primary-btn" id="save-rules-btn">Guardar reglas</button>
+      </div>
+
+      <div class="panel-card admin-card backup-card">
+        <div class="card-heading"><span class="admin-section-label">06</span><div><h2>Respaldo de datos</h2><p class="muted">Descarga todos los CSV actuales en un único archivo comprimido.</p></div></div>
+        <div class="backup-content">
+          <div>
+            <strong>Respaldo completo de CSV</strong>
+            <p class="muted">El archivo se genera solo al descargarlo y no deja copias adicionales en el servidor.</p>
+          </div>
+          <a class="primary-btn backup-download-btn" href="{{ url_for('main.api_download_data_backup') }}" download>Descargar respaldo .zip</a>
+        </div>
+        <div class="warning-line backup-warning">El respaldo incluye <strong>users.csv</strong>. Guárdalo en un lugar privado porque contiene los hashes de acceso de Moderadores y Administradores.</div>
+      </div>
+
+      <div class="panel-card admin-card">
+        <div class="card-heading"><span class="admin-section-label">07</span><div><h2>Moderadores</h2><p class="muted">Los administradores se gestionan desde CMD según COMO_USAR_ADMIN.txt.</p></div></div>
+        <div class="inline-form">
+          <input id="new-mod-username" type="text" placeholder="Usuario del moderador">
+          <input id="new-mod-password" type="password" minlength="8" autocomplete="new-password" placeholder="Contraseña (mínimo 8)">
+          <button class="primary-btn" id="create-moderator-btn">Crear moderador</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Usuario</th><th>Nueva contraseña</th><th>Rol</th><th>Creado</th><th>Acciones</th></tr></thead><tbody id="moderators-body"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="edit-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-title">Editar partida</h2>
+        <button class="icon-btn" id="close-edit-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div><label>Mapa</label><select id="edit-map-select"></select></div>
+          <div><label>Cantidad de capítulos</label><input id="edit-chapters-count" type="number" min="1" max="20" readonly></div>
+          <div><label>Ganador campaña</label><select id="edit-winner" disabled title="Se calcula automáticamente con el puntaje total"><option>Equipo A</option><option>Equipo B</option><option>Empate</option></select></div>
+          <div><label>&nbsp;</label><button class="ghost-btn full" id="edit-rebuild-scores-btn">Reconstruir puntajes</button></div>
+        </div>
+        <div class="teams-grid">
+          <div><h3>Equipo A</h3><div id="edit-team-a" class="team-slots"></div></div>
+          <div><h3>Equipo B</h3><div id="edit-team-b" class="team-slots"></div></div>
+        </div>
+        <h3>Puntajes</h3>
+        <div id="edit-scores"></div>
+        <h3>Roles</h3>
+        <div class="roles-grid">
+          <div><label>MVP (equipo ganador)</label><select id="edit-role-mvp"></select></div>
+          <div><label>FEDER 1</label><select id="edit-role-feder1"></select></div>
+          <div><label>FEDER 2</label><select id="edit-role-feder2"></select></div>
+          <div><label>AG</label><select id="edit-role-ag"></select></div>
+        </div>
+        <h3>Ajustes manuales y potenciadores</h3>
+        <div id="edit-manual" class="manual-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="cancel-edit-btn">Cancelar</button>
+        <button class="primary-btn" id="save-edit-btn">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Este paquete NO incluye la carpeta data para evitar sobrescribir tus datasets.
+
+Para actualizar tu versión actual:
+- Copia estos archivos encima de tu carpeta del programa.
+- Conserva tu carpeta data actual.
+
+Si ejecutas esta versión en una carpeta nueva sin data, el sistema creará data automáticamente con datos base.

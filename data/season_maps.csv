@@ -1,0 +1,20 @@
+season_id,map_id,name,chapters,active
+4,9,Cold Stream,4,0
+4,1,Crash Course,2,0
+4,4,Dark Carnival 5,5,1
+4,2,Dead Air,5,1
+4,3,Dead Center,4,1
+4,6,Hard Rain,5,1
+4,10,No Mercy,5,0
+4,5,Swamp Fever,4,1
+4,12,The Last Stand,2,0
+4,8,The Parish,5,1
+4,11,The Passing,3,0
+4,7,The Sacrifice,3,1
+5,16,Aguas turbulentas,4,1
+5,14,Cosecha de sangre,5,1
+5,13,Defunción/Sacrificio,6,1
+5,19,El Diluvio,5,1
+5,17,La parroquia,5,1
+5,15,Punto muerto,4,1
+5,18,Último vuelo,5,1

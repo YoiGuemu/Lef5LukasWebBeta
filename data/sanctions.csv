@@ -1,0 +1,11 @@
+season_id,sanction_id,date,player,type,type_label,matches_assigned,matches_remaining,elo_penalty,reason,created_by,active
+4,1,2026-07-02 22:54:52,OP-OSU,no_elo_matches,Partidas sin elo,2,0,0.00,Entrar y Arruinar un capitulo sin G,femboyyoi,0
+4,2,2026-07-02 22:55:02,Filosofo Aristollados,no_elo_matches,Partidas sin elo,2,0,0.00,Entrar y Arruinar un capitulo sin G,femboyyoi,0
+4,3,2026-07-02 22:55:27,Kellyar,no_elo_matches,Partidas sin elo,3,0,0.00,Entrar y Arruinar un capitulo sin G,femboyyoi,0
+4,4,2026-07-02 22:55:33,King Adrian Nasir,no_elo_matches,Partidas sin elo,3,0,0.00,Entrar y Arruinar un capitulo sin G,femboyyoi,0
+4,5,2026-07-03 00:57:09,Millan,no_elo_matches,Partidas sin elo,3,3,0.00,"No pagar, Usar vacíos legales, AntiDeportivos",femboyyoi,1
+4,6,2026-07-09 23:25:52,RGP | Choclo con Queso,elo_penalty,Penalización de Elo,0,0,-2.00,Uso indebido del buzón de sugerencias,balatroMod,0
+4,7,2026-07-18 03:37:48,RGP |riot185,elo_penalty,Penalización de Elo,0,0,-4.00,Robo de Identidad y Mal uso de la caja de Sugerencias,femboyyoi,0
+4,8,2026-07-18 03:52:16,Filosofo Aristollados,elo_penalty,Penalización de Elo,0,0,-4.00,Robo de Identidad y Mal uso de la caja de Sugerencias,femboyyoi,0
+5,9,2026-08-05 22:31:51.358878,Malvado Doctor Tocino,no_elo_matches,Partidas sin elo,1,1,0.00,Prueba,femboyyoi,1
+5,10,2026-08-05 22:32:44.665037,Malvado Doctor Tocino,no_elo_matches,Partidas sin elo,1,1,0.00,Idiota de mrd ojala te violen por down y que tu familia se decepcione de ti,femboyyoi,1

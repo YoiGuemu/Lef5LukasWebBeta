@@ -1,0 +1,129 @@
+Notas de desarrollo - v9 Información editable
+=============================================
+
+Estructura general
+------------------
+La app sigue separada por capas:
+
+- l4d2_elo/routes.py: endpoints HTTP y APIs.
+- l4d2_elo/auth.py: sesión, roles y permisos.
+- l4d2_elo/services.py: lógica de negocio/Elo.
+- l4d2_elo/repository.py: almacenamiento CSV y archivos Markdown.
+- l4d2_elo/static/js/app.js: interacción del frontend y render Markdown.
+- l4d2_elo/static/css/style.css: tema visual.
+
+Información Markdown
+--------------------
+Carpeta nueva:
+- data/info/
+
+Archivos creados automáticamente:
+- reglas.md
+- elo.md
+- potenciadores.md
+- sanciones.md
+- otros.md
+
+El contenido se guarda en Markdown para que sea fácil editar títulos, listas,
+tablas, citas, imágenes y texto enriquecido sin tocar código.
+
+Imágenes
+--------
+Carpeta nueva:
+- data/uploads/
+
+Formatos permitidos:
+- png
+- jpg
+- jpeg
+- webp
+
+Límite actual:
+- 2 MB por imagen
+
+Rutas nuevas
+------------
+Información:
+- GET /api/info/pages
+- GET /api/info/pages/<page_key>
+- PUT /api/info/pages/<page_key>  (solo admin)
+
+Imágenes:
+- POST /api/info/upload          (solo admin)
+- GET /uploads/<filename>        (sesión requerida)
+
+Frontend
+--------
+La pestaña Información usa un parser Markdown simple en app.js.
+Soporta:
+- títulos con #, ##, ###
+- listas con -
+- listas numeradas básicas
+- tablas Markdown
+- negrita
+- cursiva
+- código inline
+- bloques de código
+- citas
+- imágenes con ![alt](url)
+- enlaces con [texto](url)
+
+Permisos
+--------
+- Usuario: puede ver Información.
+- Moderador: puede ver Información.
+- Admin: puede ver y editar Información, además de subir imágenes.
+
+Compatibilidad
+--------------
+No se agregan columnas a CSV existentes para esta función.
+La app solo crea carpetas/archivos nuevos si no existen.
+
+V10 - Sanciones
+---------------
+Se agregó SANCTIONS_FILE / data/sanctions.csv y la capa de repositorio para crear, leer y aplicar sanciones.
+La sanción no_elo_matches modifica el cálculo en services.build_match_rows() usando solo los deltas negativos automáticos y manteniendo manual_delta intacto.
+player_match_adjustments.csv ahora incluye sanction_no_elo_applied y sanction_removed_delta para que edición/borrado devuelva correctamente usos de sanción.
+Las penalizaciones de Elo se guardan como sanción y también se reflejan en players.csv; para reconstrucción histórica se suman mediante sanction_elo_penalty_total().
+
+
+V11 - Sanciones editables
+-------------------------
+- Agregadas rutas PUT/DELETE para /api/sanctions/<id>.
+- Agregados métodos update_sanction/delete_sanction en repository.py.
+- La edición de sanciones de Elo revierte/aplica diferencias en players.csv solo para la temporada actual.
+- La edición de Partidas sin elo conserva usos ya consumidos porque PLAYER_MATCH_FILE no guarda sanction_id por partida.
+
+V12 - Recálculo cronológico
+---------------------------
+- MATCH_FIELDNAMES agrega calculation_version y rules_json.
+- recalculate_matches_from() reconstruye el Elo anterior a la partida objetivo y reproduce los eventos posteriores.
+- Los IDs y fechas de las partidas se conservan durante la edición.
+- Las sanciones de Elo se aplican por fecha y los soft resets posteriores se recalculan con el mismo factor.
+- Las partidas legacy sin snapshot de reglas no se recalculan con la fórmula moderna.
+- Las sesiones de staff se validan contra users.csv en cada solicitud y usan una huella del hash para revocación.
+- Los tests de regresión están en tests/test_regressions.py.
+
+V13 - Eventos de Elo y temporadas independientes
+-------------------------------------------------
+- recalculate_season_from_event() reproduce partidas, penalizaciones, bonificaciones y soft resets en una cronología única.
+- Las sanciones elo_penalty guardan un delta negativo y elo_bonus un delta positivo en la columna histórica elo_penalty.
+- Crear, editar o eliminar estos eventos reconstruye la temporada desde su fecha; no aplica diferencias directamente sobre players.csv.
+- La edición directa de Elo fue retirada de Administración. Los jugadores nuevos reciben una semilla explícita en el snapshot de la temporada actual.
+- La selección de temporada vive en session["selected_season_id"]. settings.csv queda solo como compatibilidad y no vuelve a escribirse al seleccionar.
+- Una reconstrucción archivada actualiza solamente end_elos_json de esa temporada. Nunca propaga cambios a start_elos_json de temporadas posteriores.
+- require_finite_number() y require_finite_integer() rechazan NaN, Infinity, tipos booleanos, enteros fraccionarios y rangos inseguros antes de escribir CSV.
+- Los potenciadores sin una membresía de temporada se depuran con prune_orphan_boosters(); los de jugadores históricos se conservan.
+- El frontend no ofrece editar/borrar una partida cuyo calculation_version sea legacy.
+- migrate_timeline_v13.py migra todos los bundles usando el snapshot propio de cada temporada; audit_integrity_v13.py comprueba relaciones, ganador, continuidad y finales.
+- tests/test_regressions.py genera un dataset mínimo por prueba y restaura un master aislado en setUp().
+
+V14 - Membresías, sanciones exactas y auditoría
+-----------------------------------------------
+- El almacenamiento actual sigue siendo CSV; no existe conexión ni escritura a PostgreSQL.
+- season_players.csv es la relación canónica de pertenencia por temporada.
+- player_match_adjustments.csv conserva sanction_no_elo_id para cada uso exacto.
+- Una sanción sin ELO solo puede afectar partidas cronológicamente posteriores.
+- Los métodos load_maps(), load_sanctions() y load_boosters() son lecturas puras.
+- audit_log.csv registra actor, fecha, hora y tipo, sin detalles del cambio.
+- migrate_v14.py actualiza los CSV y audit_integrity_v14.py los verifica sin escribir.

@@ -1,0 +1,59 @@
+CÓMO GESTIONAR ADMINISTRADORES DESDE CMD
+=========================================
+
+Requisitos
+----------
+1. Instala las dependencias del proyecto.
+2. Abre CMD.
+3. Entra a la carpeta del proyecto:
+
+   cd /d "RUTA_COMPLETA_DE_PAGINAWEB"
+
+Ejemplo en esta instalación:
+
+   cd /d "C:\Users\Yoi\Documents\L5L System\PaginaWeb"
+
+Si el comando "python" no existe en tu equipo, reemplázalo por "py -3".
+
+
+1. CREAR ADMIN
+--------------
+
+   python -m l4d2_elo crear-admin "NombreDelAdmin"
+
+El programa solicitará la contraseña dos veces sin mostrarla en pantalla.
+La contraseña debe tener al menos 8 caracteres.
+
+Ejemplo:
+
+   python -m l4d2_elo crear-admin "Yoi"
+
+
+2. VER ADMINISTRADORES
+----------------------
+
+   python -m l4d2_elo ver-admins
+
+Muestra el nombre, estado y fecha de creación. Nunca muestra contraseñas ni
+sus hashes.
+
+
+3. BORRAR ADMIN
+---------------
+
+   python -m l4d2_elo borrar-admin "NombreDelAdmin"
+
+Para confirmar debes escribir exactamente:
+
+   ELIMINAR
+
+El sistema no permite borrar el último administrador activo. Si necesitas
+reemplazarlo, crea primero el nuevo administrador y después borra el anterior.
+
+
+AUDITORÍA
+---------
+
+Crear o borrar un administrador queda registrado en data\audit_log.csv con:
+usuario que ejecutó el comando, fecha, hora y tipo de cambio. No se registra
+la contraseña ni el contenido del cambio.

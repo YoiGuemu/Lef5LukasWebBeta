@@ -1,0 +1,3 @@
+username,password_hash,role,active,created_at
+femboyyoi,scrypt:32768:8:1$V2FiXSqAF775JNhM$a0b5b552b608a1cf64569880fd4a7baea203f460f699b6280dc8e2764e700878bbf342ac43dd70f0eee9e6dc866978dae45acf9fe03b4e90f8e71db6a4ead498,admin,1,2026-07-04 23:18:06
+balatroMod,scrypt:32768:8:1$yf5b3gvnzLTTV2TQ$a36e4e8db4713fd81b0c476d3d342990bd597280df98d0c462056fe12f85f0987ece06da8fe7838e264a621273c368de2db95437345c45c6d50bfe3dfbcf6d1d,moderator,1,2026-07-05 02:00:39
